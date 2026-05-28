@@ -5,13 +5,13 @@ export function DashboardLayout() {
   const { user, logout } = useAuth();
 
   const navigationItems = [
-    ["/dashboard", "Dashboard"],
-    ["/parkings", "View Parkings"],
-    ["/entries/new", "Car Entry"],
-    ["/entries/exit", "Car Exit"],
-    ["/reports", "Reports"],
-    ["/parkings/new", "Register Parking"],
-  ];
+    { path: "/dashboard", label: "Dashboard", roles: ["ADMIN", "ATTENDANT"] },
+    { path: "/parkings", label: "View Parkings", roles: ["ADMIN", "ATTENDANT"] },
+    { path: "/entries/new", label: "Car Entry", roles: ["ADMIN", "ATTENDANT"] },
+    { path: "/entries/exit", label: "Car Exit", roles: ["ADMIN", "ATTENDANT"] },
+    { path: "/reports", label: "Reports", roles: ["ADMIN", "ATTENDANT"] },
+    { path: "/parkings/new", label: "Register Parking", roles: ["ADMIN"] },
+  ].filter((item) => !user?.role || item.roles.includes(user.role));
 
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(37,99,235,0.18),_transparent_28%),linear-gradient(180deg,_#eff6ff_0%,_#f8fafc_32%,_#eef2ff_100%)] text-slate-900">
@@ -52,7 +52,7 @@ export function DashboardLayout() {
           </div>
 
           <nav className="mt-6 grid gap-2 text-sm lg:mt-8">
-            {navigationItems.map(([path, label]) => (
+            {navigationItems.map(({ path, label }) => (
               <NavLink
                 key={path}
                 to={path}

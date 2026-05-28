@@ -2,6 +2,7 @@ import { Router } from "express";
 import { body, param, query } from "express-validator";
 import {
   listEntries,
+  getEntry,
   registerEntry,
   registerExit,
 } from "../controllers/entryController.js";
@@ -20,6 +21,14 @@ entryRoutes.get(
   ],
   validateRequest,
   listEntries
+);
+
+entryRoutes.get(
+  "/:id",
+  requireAuth,
+  [param("id").isUUID()],
+  validateRequest,
+  getEntry
 );
 
 entryRoutes.post(

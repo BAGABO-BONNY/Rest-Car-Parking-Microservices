@@ -4,6 +4,7 @@ import {
   enteredCarsReport,
   exitedCarsReport,
   totalRevenueReport,
+  dashboardSummary,
 } from "../controllers/reportController.js";
 import { requireAuth } from "../middlewares/auth.js";
 import { validateRequest } from "../middlewares/validateRequest.js";
@@ -11,8 +12,8 @@ import { validateRequest } from "../middlewares/validateRequest.js";
 export const reportRoutes = Router();
 
 const reportValidators = [
-  query("startDate").isISO8601(),
-  query("endDate").isISO8601(),
+  query("startDate").isISO8601({ strict: false }),
+  query("endDate").isISO8601({ strict: false }),
   query("page").optional().isInt({ min: 1 }),
   query("limit").optional().isInt({ min: 1, max: 100 }),
 ];
@@ -22,7 +23,8 @@ reportRoutes.get("/exits", requireAuth, reportValidators, validateRequest, exite
 reportRoutes.get(
   "/revenue",
   requireAuth,
-  [query("startDate").isISO8601(), query("endDate").isISO8601()],
+  [query("startDate").isISO8601({ strict: false }), query("endDate").isISO8601({ strict: false })],
   validateRequest,
   totalRevenueReport
 );
+reportRoutes.get("/summary", requireAuth, dashboardSummary);

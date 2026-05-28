@@ -1,32 +1,51 @@
+import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { Link } from "react-router-dom";
+import { api } from "../api/client";
+
+type DashboardSummary = {
+  parkingLocations: number;
+  vehiclesInSession: number;
+  revenueToday: number;
+  totalEntriesToday: number;
+};
 
 export function DashboardPage() {
   const { user } = useAuth();
+  const [summary, setSummary] = useState<DashboardSummary | null>(null);
+
+  useEffect(() => {
+    api
+      .get("/reports/summary")
+      .then((res) => setSummary(res.data))
+      .catch(() => {
+        // Non-critical — dashboard still works without live stats
+      });
+  }, []);
 
   const stats = [
     {
       label: "Parking Locations",
-      value: "08",
+      value: summary ? String(summary.parkingLocations) : "—",
       detail: "Active sites managed from one system",
       accent: "from-blue-600 to-cyan-500",
     },
     {
       label: "Vehicles In Session",
-      value: "124",
+      value: summary ? String(summary.vehiclesInSession) : "—",
       detail: "Cars currently occupying parking spaces",
       accent: "from-emerald-500 to-teal-500",
     },
     {
       label: "Revenue Today",
-      value: "RWF 482K",
-      detail: "Estimated billed value across exits",
+      value: summary ? `RWF ${summary.revenueToday.toLocaleString()}` : "—",
+      detail: "Billed value from today's exits",
       accent: "from-amber-500 to-orange-500",
     },
     {
-      label: "Service Readiness",
-      value: "99.2%",
-      detail: "Gateway, auth, entry, parking, reporting",
+      label: "Entries Today",
+      value: summary ? String(summary.totalEntriesToday) : "—",
+      detail: "Vehicles registered today",
       accent: "from-fuchsia-500 to-pink-500",
     },
   ];

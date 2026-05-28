@@ -3,6 +3,26 @@ import { randomUUID } from "crypto";
 import { pool } from "../config/db.js";
 import { calculateBilling } from "../utils/billing.js";
 
+export async function getEntry(req: Request, res: Response) {
+  const { id } = req.params;
+
+  const result = await pool.query(
+    `SELECT ce.*, p.name AS parking_name, p.fee_per_hour,
+            t.ticket_number, t.generated_at AS ticket_generated_at
+     FROM car_entries ce
+     JOIN parkings p ON p.id = ce.parking_id
+     LEFT JOIN tickets t ON t.car_entry_id = ce.id
+     WHERE ce.id = $1`,
+    [id]
+  );
+
+  if (!result.rowCount) {
+    return res.status(404).json({ message: "Car entry not found" });
+  }
+
+  return res.json({ entry: result.rows[0] });
+}
+
 export async function registerEntry(req: Request, res: Response) {
   const { plateNumber, parkingId } = req.body;
   const client = await pool.connect();

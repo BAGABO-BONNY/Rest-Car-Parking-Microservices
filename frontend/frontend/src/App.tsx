@@ -4,6 +4,7 @@ import { DashboardLayout } from "./layouts/DashboardLayout";
 import { CarEntryPage } from "./pages/CarEntryPage";
 import { CarExitPage } from "./pages/CarExitPage";
 import { DashboardPage } from "./pages/DashboardPage";
+import { EditParkingPage } from "./pages/EditParkingPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { RegisterParkingPage } from "./pages/RegisterParkingPage";
@@ -31,6 +32,7 @@ function App() {
       <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
         <Route element={<DashboardLayout />}>
           <Route path="/parkings/new" element={<RegisterParkingPage />} />
+          <Route path="/parkings/:id/edit" element={<EditParkingPage />} />
         </Route>
       </Route>
 
